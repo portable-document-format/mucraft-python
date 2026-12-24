@@ -6,6 +6,8 @@ Reads, draws, converts, changes and signs documents: PDF, Word, Excel, PowerPoin
 pip install mucraft
 ```
 
+For Linux (glibc 2.28 and later, or musl) and Windows, on x64 and ARM64. macOS comes with a later release.
+
 ```python
 import mucraft
 

@@ -27,6 +27,8 @@ jobs:
   package:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      os: ${{ steps.os.outputs.os }}
     steps:
       - uses: actions/checkout@v4
       - env:
@@ -35,6 +37,12 @@ jobs:
         run: |
           gh release download "$VERSION" -R portable-document-format/MuCraft -D libraries -p 'mucraft-*.tar.gz' -p 'mucraft-*.zip'
           python3 backend.py dist libraries/*
+      # A release without a library for macOS is not tried there.
+      - id: os
+        run: |
+          os='["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-11-arm"]'
+          ! ls dist/*macosx* || os=$(jq -c '. + ["macos-15", "macos-15-intel"]' <<<"$os")
+          echo "os=$os" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels
@@ -45,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm, macos-15, macos-15-intel]
+        os: ${{ fromJSON(needs.package.outputs.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
