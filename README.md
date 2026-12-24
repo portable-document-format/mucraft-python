@@ -1,6 +1,6 @@
 # MuCraft for Python
 
-Reads, draws, converts, changes and signs documents: PDF, Word, Excel, PowerPoint, OpenDocument, iWork, HTML, Markdown, EPUB, PostScript, CorelDRAW, Visio, images and many others. One package without dependencies, under the MIT licence.
+Reads, draws, converts, changes and signs documents: PDF, Word, Excel, PowerPoint, OpenDocument, iWork, HTML, Markdown, EPUB, PostScript, CorelDRAW, Visio, images and many others. One package without dependencies, under the MIT licence: the library of [MuCraft](https://github.com/portable-document-format/MuCraft) for Python.
 
 ```python
 import mucraft
@@ -75,7 +75,13 @@ Text of documents that bring no fonts is drawn with those of the system. Where t
 
 ## Building
 
+The package has the library of [MuCraft](https://github.com/portable-document-format/MuCraft), which is written in Rust:
+
 ```sh
-cargo build --release -p mucraft-capi
-pip wheel bindings/python          # or: python bindings/python/backend.py FOLDER
+git clone https://github.com/portable-document-format/MuCraft ../MuCraft
+(cd ../MuCraft && cargo build --release -p mucraft-capi)
+./test.sh                          # opens, draws, merges, signs and converts
+pip wheel .                        # for this computer
 ```
+
+`MUCRAFT_LIB` names a library that is elsewhere. `python backend.py dist ARCHIVE...` makes the wheels of all platforms from the archives of a release of MuCraft.

@@ -9,4 +9,4 @@ description = "Reads, draws, converts, changes and signs PDF, Office and many ot
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
-dynamic = ["version"]
+version = "0.1.0"
