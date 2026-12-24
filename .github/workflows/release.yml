@@ -1,8 +1,10 @@
 name: Release
 
 # Makes the wheels with the libraries of a release of MuCraft, and
-# tries them on each platform. Nothing is published. Started by hand only, for
-# minutes are limited, and those on Windows and macOS count several times.
+# tries them on each platform. What passed is published on
+# PyPI when that is asked for: it knows this workflow as a trusted publisher,
+# so there is no key. Started by hand only, for minutes are limited, and those
+# on Windows and macOS count several times.
 on:
   workflow_dispatch:
     inputs:
@@ -10,6 +12,10 @@ on:
         description: The release of MuCraft, such as v0.1.0
         type: string
         required: true
+      publish:
+        description: Publish it on PyPI
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,3 +61,18 @@ jobs:
         run: ./test.sh "$PWD/dist"
       - if: runner.os == 'Linux'
         run: docker run --rm -v "$PWD:/src" -w /src alpine sh -ec 'apk add -q python3 openssl && ./test.sh /src/dist'
+
+  publish:
+    if: inputs.publish
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
