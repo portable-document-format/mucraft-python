@@ -2,6 +2,10 @@
 
 Reads, draws, converts, changes and signs documents: PDF, Word, Excel, PowerPoint, OpenDocument, iWork, HTML, Markdown, EPUB, PostScript, CorelDRAW, Visio, images and many others. One package without dependencies, under the MIT licence: the library of [MuCraft](https://github.com/portable-document-format/MuCraft) for Python.
 
+```sh
+pip install mucraft
+```
+
 ```python
 import mucraft
 

@@ -33,6 +33,7 @@ def _metadata():
         f"Name: {_of('name')}",
         f"Version: {_of('version')}",
         f"Summary: {_of('description')}",
+        "Author: Nodirbek Abdulaxadov",
         "License-Expression: MIT",
         "License-File: LICENSE",
         "License-File: THIRD_PARTY.md",
