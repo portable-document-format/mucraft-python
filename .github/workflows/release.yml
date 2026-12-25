@@ -15,6 +15,10 @@ on:
         description: Publish it on PyPI
         type: boolean
         default: false
+      only:
+        description: The wheels of one platform only, such as macosx (all when empty)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -37,11 +41,23 @@ jobs:
         run: |
           gh release download "$VERSION" -R portable-document-format/MuCraft -D libraries -p 'mucraft-*.tar.gz' -p 'mucraft-*.zip'
           python3 backend.py dist libraries/*
+      - if: inputs.only != ''
+        env:
+          ONLY: ${{ inputs.only }}
+        run: find dist -name '*.whl' ! -name "*$ONLY*" -delete && ls dist
       # A release without a library for macOS is not tried there.
       - id: os
         run: |
           os='["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-11-arm"]'
           ! ls dist/*macosx* || os=$(jq -c '. + ["macos-15", "macos-15-intel"]' <<<"$os")
+          # Of one platform only, where it runs; macOS on an Intel Mac, which
+          # GitHub has more of.
+          case "${{ inputs.only }}" in
+              "") ;;
+              macosx*) os='["macos-15-intel"]' ;;
+              win*) os='["windows-2025", "windows-11-arm"]' ;;
+              *) os='["ubuntu-24.04", "ubuntu-24.04-arm"]' ;;
+          esac
           echo "os=$os" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -82,3 +98,5 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_KEY }}
+          # What is there already stays: a platform can be added later.
+          skip-existing: true
