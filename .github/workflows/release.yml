@@ -45,11 +45,12 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
         run: find dist -name '*.whl' ! -name "*$ONLY*" -delete && ls dist
-      # A release without a library for macOS is not tried there.
+      # A release without a library for macOS is not tried there; one with
+      # it on an Intel Mac, for GitHub had no arm64 ones to give.
       - id: os
         run: |
           os='["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-11-arm"]'
-          ! ls dist/*macosx* || os=$(jq -c '. + ["macos-15", "macos-15-intel"]' <<<"$os")
+          ! ls dist/*macosx* || os=$(jq -c '. + ["macos-15-intel"]' <<<"$os")
           # Of one platform only, where it runs; macOS on an Intel Mac, which
           # GitHub has more of.
           case "${{ inputs.only }}" in
